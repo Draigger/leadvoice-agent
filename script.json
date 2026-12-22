@@ -1,0 +1,47 @@
+{
+  "intro": {
+    "en": "Hello {name}, this is Arjun, the support assistant from SkillSpring Academy. Thank you for joining our Practical Data Skills course. I have seven short questions so we can support you better. It takes about three minutes. Is this a good time?",
+    "hi": "नमस्ते {name}, मैं SkillSpring Academy से सपोर्ट असिस्टेंट अर्जुन बोल रहा हूँ। Practical Data Skills कोर्स से जुड़ने के लिए धन्यवाद। आपकी बेहतर मदद के लिए मेरे पास सात छोटे सवाल हैं। इसमें लगभग तीन मिनट लगेंगे। क्या अभी बात कर सकते हैं?"
+  },
+  "consent_again": {
+    "en": "Sorry, I did not catch that. Is it okay to ask you seven short questions now? Please say yes or no.",
+    "hi": "माफ़ कीजिए, मैं समझ नहीं पाया। क्या मैं अभी सात छोटे सवाल पूछ सकता हूँ? कृपया हाँ या नहीं कहिए।"
+  },
+  "consent_short": {
+    "en": "Is it okay to ask you seven short questions now?",
+    "hi": "क्या मैं अभी सात छोटे सवाल पूछ सकता हूँ?"
+  },
+  "declined": {
+    "en": "No problem at all. Our team can speak with you another time. Have a great day!",
+    "hi": "कोई बात नहीं। हमारी टीम आपसे किसी और समय बात कर सकती है। आपका दिन शुभ हो!"
+  },
+  "stopped": {
+    "en": "Of course, we can stop here. Thank you for your time. Have a great day!",
+    "hi": "ज़रूर, हम यहीं रुकते हैं। आपके समय के लिए धन्यवाद। आपका दिन शुभ हो!"
+  },
+  "closing": {
+    "en": "Thank you for answering all my questions. Your answers will help us shape the training around your needs and support you during and after the sessions. Have a great day!",
+    "hi": "मेरे सभी सवालों के जवाब देने के लिए धन्यवाद। आपके जवाबों से हम ट्रेनिंग को आपकी ज़रूरत के अनुसार बेहतर बना पाएँगे और सेशन के दौरान और बाद में आपकी मदद कर पाएँगे। आपका दिन शुभ हो!"
+  },
+  "team_callback": {
+    "en": "I'll ask my team to contact you for this.",
+    "hi": "इसके लिए मैं अपनी टीम से आपसे संपर्क करने को कहूँगा।"
+  },
+  "again": { "en": "Sorry, I did not catch that.", "hi": "माफ़ कीजिए, मैं समझ नहीं पाया।" },
+  "ack": { "en": "Thank you, that helps.", "hi": "धन्यवाद, यह जानकर अच्छा लगा।" },
+  "next": { "en": "Okay, let's move on.", "hi": "ठीक है, आगे बढ़ते हैं।" },
+  "faq": {
+    "timings": { "en": "Class timings are in your welcome email.", "hi": "क्लास का समय आपके वेलकम ईमेल में है।" },
+    "meeting_link": { "en": "The class link is sent by email before each session.", "hi": "क्लास का लिंक हर सेशन से पहले ईमेल से भेजा जाता है।" },
+    "group": { "en": "The student group invite is in your welcome email.", "hi": "स्टूडेंट ग्रुप का इनवाइट आपके वेलकम ईमेल में है।" }
+  },
+  "questions": [
+    { "id": "background", "label": "Background and role", "en": "First, could you tell me a little about your background and current role?", "hi": "सबसे पहले, क्या आप अपने बैकग्राउंड और अभी के काम के बारे में थोड़ा बता सकते हैं?" },
+    { "id": "work_type", "label": "Business or work type", "en": "What kind of business or work are you in?", "hi": "आप किस तरह का बिज़नेस या काम करते हैं?" },
+    { "id": "familiarity", "label": "Familiarity with data tools", "en": "How familiar are you with data tools or AI today?", "hi": "आज आप डेटा टूल्स या AI से कितने परिचित हैं?" },
+    { "id": "goal", "label": "Need and goal", "en": "What made you join this course? What is your main goal?", "hi": "आपने यह कोर्स क्यों चुना? आपका मुख्य लक्ष्य क्या है?" },
+    { "id": "challenges", "label": "Key challenges", "en": "What is the biggest challenge you face in your work right now?", "hi": "अभी आपके काम में सबसे बड़ी चुनौती क्या है?" },
+    { "id": "outcome", "label": "Expected outcome", "en": "By the end of the course, what would you like to be able to do?", "hi": "कोर्स के अंत तक आप क्या करना सीखना चाहते हैं?" },
+    { "id": "support", "label": "Support preference", "en": "Last one. How would you like to get support: by chat, email or a call?", "hi": "आखिरी सवाल। आप सपोर्ट कैसे लेना चाहेंगे: चैट, ईमेल या कॉल पर?" }
+  ]
+}

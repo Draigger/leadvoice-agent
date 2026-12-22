@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadVoice</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%23094a52'/><path d='M8 13v6M13 9v14M18 12v8M23 14v4' stroke='%23ffd54a' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600&display=swap">
+<style>
+:root{--sun:#ffd54a;--teal:#094a52;--ink:#0b2b30;--paper:#fffdf5;--rose:#b3243f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sun);color:var(--ink);font:400 1.1rem/1.55 Mukta,"Nirmala UI",system-ui,sans-serif}
+h1,h2,#say{font-family:"Baloo 2",Mukta,"Nirmala UI",sans-serif;margin:0;line-height:1.2}
+h1{font-size:1.7rem}
+h2{font-size:1.5rem}
+.wrap{max-width:66rem;margin:auto;padding:1.5rem clamp(1rem,4vw,2.5rem)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.25rem 2rem}
+header p{margin:0}
+#say{font-size:clamp(1.5rem,3.4vw,2.35rem);font-weight:600;min-height:9.5rem;margin:2.25rem 0 1.5rem;max-width:32ch;max-width:min(100%,46rem)}
+/* The call line: seven knots on a string, one tied per answer. */
+#line{list-style:none;margin:0 0 2rem;padding:0;display:grid;grid-template-columns:repeat(7,1fr);position:relative}
+#line::before{content:"";position:absolute;left:0;right:0;top:.95rem;height:3px;background:var(--teal)}
+#line li{position:relative;padding:2.4rem .5rem 0 0;font-size:1rem;line-height:1.25}
+#line li::before{content:"";position:absolute;top:.3rem;left:0;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--sun);border:3px solid var(--teal);transition:background .3s}
+#line li.done::before{background:var(--teal)}
+#line li.now{font-weight:600}
+#line li.now::before{background:#fff}
+.live #line li.now::before{animation:listen 1.3s ease-in-out infinite}
+@keyframes listen{50%{box-shadow:0 0 0 .55rem rgba(9,74,82,.25)}}
+form,.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end}
+label{font-weight:600;display:block}
+input,select{font:inherit;color:inherit;background:#fff;border:2px solid var(--teal);border-radius:8px;padding:.55rem .8rem;height:3.1rem;width:100%}
+.grow{flex:1 1 14rem}
+button,.btn{font:600 1.1rem Mukta,sans-serif;height:3.1rem;padding:0 1.4rem;border-radius:99px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.main{background:var(--teal);color:#fff}
+button.end{border-color:var(--rose);background:var(--rose);color:#fff}
+button:hover:not(:disabled),.btn:hover{box-shadow:0 0 0 3px rgba(9,74,82,.35)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#state{min-height:1.7rem;margin:1rem 0 0;font-weight:600}
+#leads{background:var(--paper);margin-top:2rem}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+details{border-top:2px solid var(--teal);padding:.75rem 0}
+summary{cursor:pointer;font-weight:600}
+dl{display:grid;grid-template-columns:minmax(9rem,15rem) 1fr;gap:.35rem 1.5rem;margin:.9rem 0}
+dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:700px){#line{grid-template-columns:repeat(7,1fr)}#line li{font-size:0;padding-top:2.2rem}dl{grid-template-columns:1fr}dd{margin-bottom:.5rem}#say{min-height:12rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="call">
+  <header><h1>LeadVoice</h1><p id="mode">Checking the AI connection</p></header>
+  <p id="say" aria-live="polite">Arjun calls new students of SkillSpring Academy, asks seven short questions, and writes down the answers.</p>
+  <ol id="line"></ol>
+  <form id="start">
+    <div class="grow"><label for="name">Student's name</label><input id="name" required maxlength="80" autocomplete="off"></div>
+    <div><label for="lang">Language</label><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select></div>
+    <button class="main">Start call</button>
+  </form>
+  <form id="talk" hidden>
+    <button type="button" class="main" id="mic">Speak</button>
+    <div class="grow"><input id="text" aria-label="Type a reply" placeholder="Or type a reply" maxlength="3000" autocomplete="off"></div>
+    <button id="send">Send</button><button type="button" class="end" id="end">End call</button>
+  </form>
+  <p id="state" role="status"></p>
+</div>
+<section id="leads"><div class="wrap">
+  <div class="head"><h2>Saved calls</h2><a class="btn" id="csv" href="/api/leads.csv">Download spreadsheet</a></div>
+  <div id="list"></div>
+</div></section>
+<script>
+const $=id=>document.getElementById(id);
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let call=null,rec=null,busy=false,questions=[],turnNo=0,voiceOff=!Rec;
+async function api(url,data,method){
+  let r;
+  try{r=await fetch(url,{method:method||(data?"POST":"GET"),headers:data?{"Content-Type":"application/json"}:{},body:data&&JSON.stringify(data)})}
+  catch{throw Error("The app is not responding. Check that it is still running.")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:"Please check what you entered and try again.");
+  return j;
+}
+const state=t=>$("state").textContent=t;
+const live=()=>call&&["consent","questions"].includes(call.stage);
+function line(){
+  $("line").replaceChildren(...questions.map((q,i)=>{const li=document.createElement("li");li.textContent=q.label;
+    const done=call&&(call.stage==="done"||i<call.step),now=call&&call.stage==="questions"&&i===call.step;
+    li.className=done?"done":now?"now":"";if(now)li.setAttribute("aria-current","step");return li}));
+}
+function show(){
+  $("say").textContent=call.say;$("say").lang=call.lang;line();
+  $("talk").hidden=!live();$("start").hidden=live();$("mic").hidden=!Rec;
+}
+function quiet(){if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;r.abort()}document.body.classList.remove("live");$("mic").textContent="Speak"}
+function speak(text,lang,then){
+  const mine=++turnNo;let ended=false;
+  const finish=()=>{if(ended||mine!==turnNo)return;ended=true;then()};
+  if(!window.speechSynthesis)return finish();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==="hi"?"hi-IN":"en-IN";
+  const all=speechSynthesis.getVoices(),v=all.find(v=>v.lang.replace("_","-")===u.lang)||all.find(v=>v.lang.startsWith(lang));
+  if(v)u.voice=v;
+  u.onend=u.onerror=finish;
+  // Some browsers never report the end of speech, so do not wait forever.
+  setTimeout(finish,3000+text.length*110);
+  state("Arjun is speaking");speechSynthesis.speak(u);
+}
+function listen(){
+  if(!live()||busy)return;
+  if(voiceOff){state("Type your reply.");$("text").focus();return}
+  quiet();
+  let heard="";const r=rec=new Rec();r.lang=call.lang==="hi"?"hi-IN":"en-IN";r.interimResults=true;
+  r.onresult=e=>{heard=[...e.results].map(x=>x[0].transcript).join("");$("text").value=heard};
+  r.onerror=e=>{if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)){voiceOff=true;heard="";state(e.error==="network"?"Speech recognition is unavailable. Type your reply.":"The microphone is blocked. Allow it in the browser, or type your reply.")}};
+  r.onend=()=>{if(rec!==r)return;quiet();if(heard.trim())send(heard);else if(!voiceOff)state("I did not hear anything. Choose Speak to try again, or type.")};
+  try{r.start();document.body.classList.add("live");$("mic").textContent="Stop";state("Listening")}catch{quiet();state("Type your reply.")}
+}
+function next(){show();if(live())speak(call.say,call.lang,listen);else{speak(call.say,call.lang,()=>state("Call ended. The answers are saved below."));leads()}}
+async function send(text){
+  if(!text.trim()||busy||!live())return;
+  busy=true;quiet();turnNo++;window.speechSynthesis?.cancel();$("send").disabled=$("mic").disabled=true;state("Arjun is thinking");
+  const id=call.id;
+  try{const r=await api(`/api/calls/${id}/turn`,{text,step:call.step,stage:call.stage});if(call?.id===id&&live()){call=r;$("text").value="";busy=false;next()}}
+  catch(e){state(e.message)}
+  busy=false;$("send").disabled=$("mic").disabled=false;
+}
+$("start").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{call=await api("/api/calls",{name:$("name").value,lang:$("lang").value});voiceOff=!Rec;busy=false;next();if(!Rec)state("This browser cannot listen. Type your replies, or use Chrome or Edge.")}catch(err){state(err.message)}busy=false};
+$("talk").onsubmit=e=>{e.preventDefault();send($("text").value)};
+$("text").oninput=()=>{if(rec)quiet();turnNo++;window.speechSynthesis?.cancel()};
+$("mic").onclick=()=>{if(rec)rec.stop();else{turnNo++;window.speechSynthesis?.cancel();voiceOff=false;listen()}};
+$("end").onclick=async()=>{const id=call.id;quiet();turnNo++;window.speechSynthesis?.cancel();call.stage="stopped";call.say="Call ended.";call.lang="en";show();state("The answers so far are saved below.");try{await api(`/api/calls/${id}/hangup`,{});}catch(e){state(e.message)}leads()};
+const words={done:"Completed",declined:"Declined",stopped:"Ended early",consent:"Not finished",questions:"Not finished"};
+async function leads(){
+  try{
+    const all=await api("/api/leads");$("csv").hidden=!all.length;
+    if(!all.length){$("list").textContent="No calls yet. Enter a name above to start one.";return}
+    $("list").replaceChildren(...all.map(c=>{
+      const d=document.createElement("details"),s=document.createElement("summary"),dl=document.createElement("dl");
+      s.textContent=`${c.name}, ${words[c.stage]}, ${new Date(c.at*1000).toLocaleString()}`+(c.callbacks.length?" (team to follow up)":"");
+      const row=(k,v)=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=v;dl.append(a,b)};
+      questions.forEach(q=>row(q.label,c.answers[q.id]?.note||"No answer"));
+      if(c.callbacks.length)row("Team to follow up",c.callbacks.join(" | "));
+      const del=document.createElement("button");del.textContent="Delete call";del.onclick=async()=>{if(!confirm(`Delete the call with ${c.name}?`))return;try{await api(`/api/leads/${c.id}`,null,"DELETE");leads()}catch(e){state(e.message)}};
+      d.append(s,dl,del);return d}));
+  }catch(e){$("list").textContent=e.message}
+}
+api("/api/status").then(s=>{questions=s.questions;$("mode").textContent=s.mode==="demo"?"Demo mode: saves exact words, no AI connected":`Using ${s.model} on ${s.mode}`;line();leads()}).catch(e=>state(e.message));
+</script>
+</body>
+</html>
